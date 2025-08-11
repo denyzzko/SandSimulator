@@ -19,8 +19,10 @@ public class GamePanel extends JPanel implements Runnable {
     final int fps = 120;
 
     Thread gameThread;
-    List<Particle> allParticles = new ArrayList<Particle>();
     MouseHandler mouseHandler = new MouseHandler();
+
+    boolean[][] occupied = new boolean[screenColNum][screenRowNum];
+    List<Particle> allParticles = new ArrayList<Particle>();
 
     public GamePanel(){
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -56,7 +58,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             slowDowner++;
 
-            if (mouseHandler.mouseClicked == true && slowDowner % 10 == 0){
+            if (mouseHandler.mouseClicked == true && slowDowner % 9 == 0){
                 //System.out.println("click X: " + mouseHandler.x + " Y: " + mouseHandler.y);
                 createParticle(mouseHandler.x, mouseHandler.y);
                 slowDowner = 0;
@@ -80,7 +82,9 @@ public class GamePanel extends JPanel implements Runnable {
 
     public void update(){
         for(Particle p: allParticles){
-            p.move();
+            if (p.alive){
+                p.move();
+            }
         }
     }
     public void paintComponent(Graphics g){
@@ -90,12 +94,14 @@ public class GamePanel extends JPanel implements Runnable {
 
         for(Particle p: allParticles){
             p.draw(g2D);
-        }
-        
+        }   
     }
 
     public void createParticle(int x, int y) {
-        Particle particle = new Particle(this, x, y);
+        int col = x / particleSize;
+        int row = y / particleSize;
+        Particle particle = new Particle(this, col, row);
         allParticles.add(particle);
+        occupied[col][row] = true;
     }
 }
