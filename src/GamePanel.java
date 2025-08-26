@@ -9,9 +9,9 @@ import javax.swing.JPanel;
 
 public class GamePanel extends JPanel implements Runnable {
     
-    final int particleSize = 16;
-    final int screenColNum = 64;
-    final int screenRowNum = 48;
+    final int particleSize = 8;
+    final int screenColNum = 128;
+    final int screenRowNum = 96;
 
     final int screenWidth = screenColNum * particleSize;
     final int screenHeight = screenRowNum * particleSize;
@@ -45,8 +45,11 @@ public class GamePanel extends JPanel implements Runnable {
     public void run() {
 
         double drawInterval = 1000000000/fps;
-        int slowDowner = 0; // slows down particle creation when holding mouse
         
+        // slows down particle creation when holding mouse
+        final int PARTICLE_CREATE_SPEED = 6;
+        int slowDowner = 0;
+
         while (gameThread != null){
             
             double nextDrawTime = System.nanoTime() + drawInterval;
@@ -58,7 +61,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             slowDowner++;
 
-            if (mouseHandler.mouseClicked == true && slowDowner % 9 == 0){
+            if (mouseHandler.mouseClicked == true && slowDowner % PARTICLE_CREATE_SPEED == 0){
                 //System.out.println("click X: " + mouseHandler.x + " Y: " + mouseHandler.y);
                 createParticle(mouseHandler.x, mouseHandler.y);
                 slowDowner = 0;

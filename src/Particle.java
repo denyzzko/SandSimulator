@@ -24,19 +24,15 @@ public class Particle {
     }
 
     public void move(){
-        /* condition to make sure all particles line up exactly on one line
-        if ((y + speed) < (gameP.screenHeight - 25)){
-            y += speed;
-            speed += 0.1;
-        }
-        else {
-            y = gameP.screenHeight - 25;
-        }
-        */
+        // TO-DO: speed logic
+        // TO-DO: color (button press c changes color)
+        // TO-DO: shape for particles drawing (O draws circle, L draws L-shape, ...)
+
         // current particle position in 2d array
         int currentCol = x / gameP.particleSize;
         int currentRow = y / gameP.particleSize;
 
+        // stop at bottom and unalive
         if (currentRow >= gameP.screenRowNum - 2){
             alive = false;
             return;
@@ -51,29 +47,66 @@ public class Particle {
             }
             else {
                 // it was not free
-                System.out.println("NOT FREE MOVE RIGHT");
                 double randomNumber = Math.random();
-                if (randomNumber < 0.5 && gameP.occupied[currentCol + 1][currentRow + 1] == false){
-                    // try right
-                    gameP.occupied[currentCol][currentRow] = false;
-                    gameP.occupied[currentCol + 1][currentRow + 1] = true;
-                    x = (currentCol + 1) * gameP.particleSize;
-                    y = (currentRow + 1) * gameP.particleSize;
-                }
-                else if (randomNumber >= 0.5 && gameP.occupied[currentCol - 1][currentRow + 1] == false){
-                    // try left
-                    gameP.occupied[currentCol][currentRow] = false;
-                    gameP.occupied[currentCol - 1][currentRow + 1] = true;
-                    x = (currentCol - 1) * gameP.particleSize;
-                    y = (currentRow + 1) * gameP.particleSize;
-                }
-                else{
-                    // stay where it was and unalive so its position is no longer being updated
-                    alive = false;
-                }
                 
+                if (randomNumber < 0.5){
+                    // right
+                    if (!tryGoRight()){
+                        // left
+                        if(!tryGoLeft()){
+                            // stay where it was and unalive so its position is no longer being updated
+                            alive = false;
+                        }
+                    }
+                }
+                else {
+                    // left
+                    if (!tryGoLeft()){
+                        // right
+                        if(!tryGoRight()){
+                            // stay where it was and unalive so its position is no longer being updated
+                            alive = false;
+                        }
+                    }
+                }
             }
         }
         
+    }
+
+    public boolean tryGoRight(){
+        double randomNumber = Math.random();
+        // for more real life like effect (makes send "thicker")
+        if (randomNumber <= 0.06) return false;
+        
+        int currentCol = x / gameP.particleSize;
+        int currentRow = y / gameP.particleSize;
+
+        if (currentCol+1 <= gameP.screenColNum-1 && gameP.occupied[currentCol + 1][currentRow + 1] == false){
+            gameP.occupied[currentCol][currentRow] = false;
+            gameP.occupied[currentCol + 1][currentRow + 1] = true;
+            x = (currentCol + 1) * gameP.particleSize;
+            y = (currentRow + 1) * gameP.particleSize;
+            return true;        
+        }
+        return false;
+    }
+
+    public boolean tryGoLeft(){
+        double randomNumber = Math.random();
+        // for more real life like effect (makes send "thicker")
+        if (randomNumber <= 0.06) return false;
+
+        int currentCol = x / gameP.particleSize;
+        int currentRow = y / gameP.particleSize;
+        
+        if (currentCol-1 >= 0 && gameP.occupied[currentCol - 1][currentRow + 1] == false){
+            gameP.occupied[currentCol][currentRow] = false;
+            gameP.occupied[currentCol - 1][currentRow + 1] = true;
+            x = (currentCol - 1) * gameP.particleSize;
+            y = (currentRow + 1) * gameP.particleSize;
+            return true;
+        }
+        return false;
     }
 }
