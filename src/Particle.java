@@ -7,19 +7,21 @@ public class Particle {
 
     public int x;
     public int y;
+    public Color color;
     public double speed;
     boolean alive;
 
-    public Particle(GamePanel gp, int col, int row){
+    public Particle(GamePanel gp, int col, int row, Color color){
         this.gameP = gp;
         this.x = col * gameP.particleSize;
         this.y = row * gameP.particleSize;
+        this.color = color;
         this.speed = 2.0;
         this.alive = true;
     }
 
     public void draw(Graphics2D g2D){
-        g2D.setPaint(Color.white);
+        g2D.setPaint(color);
         g2D.fillRect(x, y, gameP.particleSize, gameP.particleSize);
     }
 

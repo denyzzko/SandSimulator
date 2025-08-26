@@ -20,9 +20,12 @@ public class GamePanel extends JPanel implements Runnable {
 
     Thread gameThread;
     MouseHandler mouseHandler = new MouseHandler();
+    KeyHandler keyHandler = new KeyHandler();
 
     boolean[][] occupied = new boolean[screenColNum][screenRowNum];
     List<Particle> allParticles = new ArrayList<Particle>();
+
+    Color currentColor = Color.WHITE;
 
     public GamePanel(){
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -31,7 +34,9 @@ public class GamePanel extends JPanel implements Runnable {
 
         this.addMouseListener(mouseHandler);
         this.addMouseMotionListener(mouseHandler);
+        this.addKeyListener(keyHandler);
         this.setFocusable(true);
+        this.requestFocusInWindow();
     }
 
     // GAME LOOP
@@ -47,7 +52,7 @@ public class GamePanel extends JPanel implements Runnable {
         double drawInterval = 1000000000/fps;
         
         // slows down particle creation when holding mouse
-        final int PARTICLE_CREATE_SPEED = 6;
+        final int PARTICLE_CREATE_SPEED = 7;
         int slowDowner = 0;
 
         while (gameThread != null){
@@ -60,6 +65,26 @@ public class GamePanel extends JPanel implements Runnable {
             repaint();
 
             slowDowner++;
+
+            if (keyHandler.keyPressed == true && keyHandler.lastKey == 'c'){
+                if (currentColor == Color.WHITE){
+                    System.out.println("Color: RED");
+                    currentColor = Color.RED;
+                }
+                else if (currentColor == Color.RED){
+                    System.out.println("Color: GREEN");
+                    currentColor = Color.GREEN;
+                }
+                else if (currentColor == Color.GREEN){
+                    System.out.println("Color: BLUE");
+                    currentColor = Color.CYAN;
+                }
+                else if (currentColor == Color.CYAN){
+                    System.out.println("Color: WHITE");
+                    currentColor = Color.WHITE;
+                }
+                keyHandler.keyPressed = false;
+            }
 
             if (mouseHandler.mouseClicked == true && slowDowner % PARTICLE_CREATE_SPEED == 0){
                 //System.out.println("click X: " + mouseHandler.x + " Y: " + mouseHandler.y);
@@ -103,7 +128,7 @@ public class GamePanel extends JPanel implements Runnable {
     public void createParticle(int x, int y) {
         int col = x / particleSize;
         int row = y / particleSize;
-        Particle particle = new Particle(this, col, row);
+        Particle particle = new Particle(this, col, row, currentColor);
         allParticles.add(particle);
         occupied[col][row] = true;
     }
